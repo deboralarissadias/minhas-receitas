@@ -1,0 +1,33 @@
+export interface Recipe {
+  id?: string
+  nome: string
+  categoria: string
+  descricao: string
+  ingredientes: string[]
+  modoPreparo: string[]
+  tempoPreparo: number
+  porcoes: number
+  imagemUrl: string
+  dataCadastro: Date
+}
+
+export interface RecipeFormData {
+  nome: string
+  categoria: string
+  descricao: string
+  ingredientes: string[]
+  modoPreparo: string[]
+  tempoPreparo: number | null
+  porcoes: number | null
+  imagemUrl: string
+}
+
+export type ToastType = 'success' | 'error' | 'info'
+
+export interface Toast {
+  id: string
+  message: string
+  type: ToastType
+}
+
+export type RouteName = 'home' | 'recipe-detail' | 'admin-login' | 'admin-dashboard' | 'admin-new-recipe' | 'admin-edit-recipe' | 'not-found'
