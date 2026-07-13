@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { onMounted, ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRecipeStore } from '@/stores/recipeStore'
-import { formatMinutes } from '@/utils/helpers'
+import { formatMinutes, scaleIngredients } from '@/utils/helpers'
 import Loading from '@/components/Loading.vue'
 
 const route = useRoute()
 const recipeStore = useRecipeStore()
+const currentPortions = ref(0)
 
 onMounted(() => {
   recipeStore.fetchRecipeById(route.params.id as string)
@@ -18,6 +19,27 @@ watch(
     if (newId) recipeStore.fetchRecipeById(newId as string)
   },
 )
+
+watch(
+  () => recipeStore.selectedRecipe,
+  (recipe) => {
+    if (recipe) currentPortions.value = recipe.porcoes
+  },
+  { immediate: true },
+)
+
+const isScaled = computed(() => {
+  return recipeStore.selectedRecipe && currentPortions.value !== recipeStore.selectedRecipe.porcoes
+})
+
+const scaledIngredients = computed(() => {
+  if (!recipeStore.selectedRecipe) return []
+  return scaleIngredients(
+    recipeStore.selectedRecipe.ingredientes,
+    recipeStore.selectedRecipe.porcoes,
+    currentPortions.value,
+  )
+})
 </script>
 
 <template>
@@ -76,26 +98,82 @@ watch(
             </p>
           </div>
 
-          <div class="mb-8 flex flex-wrap gap-6 border-b border-t border-gray-100 py-4">
-            <div class="flex items-center gap-2 text-sm text-gray-600">
-              <svg class="h-5 w-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span class="font-medium">{{ formatMinutes(recipeStore.selectedRecipe.tempoPreparo) }}</span>
+          <div class="mb-8 border-b border-t border-gray-100 py-4">
+            <div class="flex flex-wrap items-center gap-6">
+              <div class="flex items-center gap-2 text-sm text-gray-600">
+                <svg class="h-5 w-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="font-medium">{{ formatMinutes(recipeStore.selectedRecipe.tempoPreparo) }}</span>
+              </div>
             </div>
-            <div class="flex items-center gap-2 text-sm text-gray-600">
-              <svg class="h-5 w-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span class="font-medium">{{ recipeStore.selectedRecipe.porcoes }} porções</span>
+
+            <div class="mt-4 flex items-center justify-center">
+              <div
+                class="flex items-center gap-3 rounded-2xl border-2 px-5 py-3 transition-colors duration-200"
+                :class="isScaled ? 'border-accent-300 bg-accent-50' : 'border-primary-200 bg-primary-50'"
+              >
+                <svg
+                  class="h-6 w-6 shrink-0 transition-colors duration-200"
+                  :class="isScaled ? 'text-accent-500' : 'text-primary-500'"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+
+                <span class="text-sm font-medium text-gray-600">Porções</span>
+
+                <div class="flex items-center overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                  <button
+                    type="button"
+                    class="flex h-9 w-9 items-center justify-center text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-30"
+                    :disabled="currentPortions <= 1"
+                    @click="currentPortions--"
+                  >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4" />
+                    </svg>
+                  </button>
+
+                  <span
+                    class="min-w-[2.5rem] text-center text-lg font-bold tabular-nums transition-colors duration-200"
+                    :class="isScaled ? 'text-accent-600' : 'text-primary-700'"
+                  >
+                    {{ currentPortions }}
+                  </span>
+
+                  <button
+                    type="button"
+                    class="flex h-9 w-9 items-center justify-center text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 active:bg-gray-200"
+                    @click="currentPortions++"
+                  >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                    </svg>
+                  </button>
+                </div>
+
+                <span class="text-sm font-medium text-gray-600">porções</span>
+              </div>
             </div>
+
+            <p
+              v-if="isScaled"
+              class="mt-2 text-center text-xs text-accent-500 transition-all duration-300"
+            >
+              Ingredientes ajustados para {{ currentPortions }} porções
+              <span class="mx-1">·</span>
+              valores originais: {{ recipeStore.selectedRecipe.porcoes }}
+            </p>
           </div>
 
           <section class="mb-8">
             <h2 class="mb-4 text-lg font-bold text-gray-800">Ingredientes</h2>
             <ul class="space-y-2">
               <li
-                v-for="(ingrediente, index) in recipeStore.selectedRecipe.ingredientes"
+                v-for="(ingrediente, index) in scaledIngredients"
                 :key="index"
                 class="flex items-start gap-3 text-sm text-gray-700"
               >
