@@ -2,7 +2,7 @@
 import { onMounted, ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRecipeStore } from '@/stores/recipeStore'
-import { formatMinutes, scaleIngredients } from '@/utils/helpers'
+import { formatMinutes, scaleIngredients, parseVideoUrl } from '@/utils/helpers'
 import Loading from '@/components/Loading.vue'
 
 const route = useRoute()
@@ -39,6 +39,11 @@ const scaledIngredients = computed(() => {
     recipeStore.selectedRecipe.porcoes,
     currentPortions.value,
   )
+})
+
+const parsedVideo = computed(() => {
+  if (!recipeStore.selectedRecipe?.videoUrl) return null
+  return parseVideoUrl(recipeStore.selectedRecipe.videoUrl)
 })
 </script>
 
@@ -181,6 +186,22 @@ const scaledIngredients = computed(() => {
                 {{ ingrediente }}
               </li>
             </ul>
+          </section>
+
+          <section v-if="parsedVideo" class="mb-8">
+            <h2 class="mb-4 text-lg font-bold text-gray-800">Vídeo</h2>
+            <div class="overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+              <div class="aspect-video">
+                <iframe
+                  :src="parsedVideo.embedUrl"
+                  class="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                  loading="lazy"
+                  :title="`Vídeo da receita ${recipeStore.selectedRecipe.nome}`"
+                />
+              </div>
+            </div>
           </section>
 
           <section>

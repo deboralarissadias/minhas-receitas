@@ -92,3 +92,86 @@ export function scaleIngredients(
     return ingrediente.slice(match[0].length) ? `${formatted} ${ingrediente.slice(match[0].length)}` : formatted
   })
 }
+
+export type VideoPlatform = 'youtube' | 'instagram' | 'facebook' | null
+
+export interface ParsedVideo {
+  platform: VideoPlatform
+  embedUrl: string
+}
+
+function extractYouTubeId(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    if (parsed.hostname === 'youtu.be') {
+      return parsed.pathname.slice(1).split('?')[0] || null
+    }
+    if (parsed.hostname.includes('youtube.com')) {
+      if (parsed.pathname.startsWith('/embed/')) {
+        return parsed.pathname.slice(7).split('?')[0] || null
+      }
+      return parsed.searchParams.get('v')
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
+function extractInstagramId(url: string): { type: 'reel' | 'p'; id: string } | null {
+  try {
+    const parsed = new URL(url)
+    if (!parsed.hostname.includes('instagram.com')) return null
+
+    const reelMatch = parsed.pathname.match(/\/reel\/([^/]+)/)
+    if (reelMatch) return { type: 'reel', id: reelMatch[1] }
+
+    const postMatch = parsed.pathname.match(/\/p\/([^/]+)/)
+    if (postMatch) return { type: 'p', id: postMatch[1] }
+
+    return null
+  } catch {
+    return null
+  }
+}
+
+function extractFacebookUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    if (!parsed.hostname.includes('facebook.com') && !parsed.hostname.includes('fb.watch')) {
+      return null
+    }
+    return url
+  } catch {
+    return null
+  }
+}
+
+export function parseVideoUrl(url: string): ParsedVideo {
+  if (!url || !url.trim()) {
+    return { platform: null, embedUrl: '' }
+  }
+
+  const trimmed = url.trim()
+
+  const ytId = extractYouTubeId(trimmed)
+  if (ytId) {
+    return { platform: 'youtube', embedUrl: `https://www.youtube.com/embed/${ytId}` }
+  }
+
+  const ig = extractInstagramId(trimmed)
+  if (ig) {
+    const embedPath = ig.type === 'reel' ? 'reel' : 'p'
+    return { platform: 'instagram', embedUrl: `https://www.instagram.com/${embedPath}/embed/${ig.id}/` }
+  }
+
+  const fbUrl = extractFacebookUrl(trimmed)
+  if (fbUrl) {
+    return {
+      platform: 'facebook',
+      embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(fbUrl)}&show_text=false&width=560`,
+    }
+  }
+
+  return { platform: null, embedUrl: trimmed }
+}

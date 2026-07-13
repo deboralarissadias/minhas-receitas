@@ -36,6 +36,7 @@ function getInitialData(): RecipeFormData | null {
     tempoPreparo: r.tempoPreparo,
     porcoes: r.porcoes,
     imagemUrl: r.imagemUrl,
+    videoUrl: r.videoUrl,
   }
 }
 

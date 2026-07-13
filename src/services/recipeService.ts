@@ -28,6 +28,7 @@ function mapDocToRecipe(doc: any): Recipe {
     tempoPreparo: data.tempoPreparo,
     porcoes: data.porcoes,
     imagemUrl: data.imagemUrl ?? '',
+    videoUrl: data.videoUrl ?? '',
     dataCadastro: data.dataCadastro instanceof Timestamp
       ? data.dataCadastro.toDate()
       : new Date(),

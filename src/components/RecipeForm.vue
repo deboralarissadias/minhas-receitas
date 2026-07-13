@@ -20,6 +20,7 @@ const form = reactive<RecipeFormData>({
   tempoPreparo: props.initialData?.tempoPreparo ?? null,
   porcoes: props.initialData?.porcoes ?? null,
   imagemUrl: props.initialData?.imagemUrl ?? '',
+  videoUrl: props.initialData?.videoUrl ?? '',
 })
 
 const isValid = computed(() => {
@@ -123,6 +124,17 @@ function handleSubmit() {
           class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm transition-all focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-200"
           placeholder="https://exemplo.com/imagem.jpg"
         />
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="mb-1 block text-sm font-medium text-gray-700">URL do vídeo</label>
+        <input
+          v-model="form.videoUrl"
+          type="url"
+          class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm transition-all focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-200"
+          placeholder="https://www.youtube.com/watch?v=... ou https://www.instagram.com/reel/..."
+        />
+        <p class="mt-1 text-xs text-gray-400">YouTube, Instagram ou Facebook</p>
       </div>
 
       <div class="sm:col-span-2">

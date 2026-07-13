@@ -8,6 +8,7 @@ export interface Recipe {
   tempoPreparo: number
   porcoes: number
   imagemUrl: string
+  videoUrl: string
   dataCadastro: Date
 }
 
@@ -20,6 +21,7 @@ export interface RecipeFormData {
   tempoPreparo: number | null
   porcoes: number | null
   imagemUrl: string
+  videoUrl: string
 }
 
 export type ToastType = 'success' | 'error' | 'info'
