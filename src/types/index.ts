@@ -32,4 +32,13 @@ export interface Toast {
   type: ToastType
 }
 
+export interface Comment {
+  id?: string
+  receitaId: string
+  nome: string
+  texto: string
+  aprovado: boolean
+  dataCriacao: Date
+}
+
 export type RouteName = 'home' | 'recipe-detail' | 'admin-login' | 'admin-dashboard' | 'admin-new-recipe' | 'admin-edit-recipe' | 'not-found'

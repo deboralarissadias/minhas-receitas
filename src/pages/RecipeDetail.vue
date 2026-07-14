@@ -2,23 +2,32 @@
 import { onMounted, ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRecipeStore } from '@/stores/recipeStore'
+import { useCommentStore } from '@/stores/commentStore'
 import { useToast } from '@/composables/useToast'
 import { formatMinutes, scaleIngredients, parseVideoUrl } from '@/utils/helpers'
 import Loading from '@/components/Loading.vue'
+import CommentForm from '@/components/CommentForm.vue'
+import CommentList from '@/components/CommentList.vue'
 
 const route = useRoute()
 const recipeStore = useRecipeStore()
+const commentStore = useCommentStore()
 const toast = useToast()
 const currentPortions = ref(0)
 
 onMounted(() => {
-  recipeStore.fetchRecipeById(route.params.id as string)
+  const id = route.params.id as string
+  recipeStore.fetchRecipeById(id)
+  commentStore.fetchApprovedComments(id)
 })
 
 watch(
   () => route.params.id,
   (newId) => {
-    if (newId) recipeStore.fetchRecipeById(newId as string)
+    if (newId) {
+      recipeStore.fetchRecipeById(newId as string)
+      commentStore.fetchApprovedComments(newId as string)
+    }
   },
 )
 
@@ -259,6 +268,18 @@ async function shareRecipe() {
           </section>
         </div>
       </div>
+
+      <section class="rounded-2xl bg-white p-6 shadow-lg sm:p-8">
+        <h2 class="mb-2 text-lg font-bold text-gray-800">Comentários</h2>
+        <p class="mb-6 text-sm text-gray-500">{{ commentStore.comments.length }} comentário(s)</p>
+
+        <CommentList :comments="commentStore.comments" :loading="commentStore.loading" />
+
+        <div class="mt-6 border-t border-gray-100 pt-6">
+          <h3 class="mb-3 text-sm font-semibold text-gray-700">Deixe seu comentário</h3>
+          <CommentForm :receita-id="route.params.id as string" @submitted="commentStore.fetchApprovedComments(route.params.id as string)" />
+        </div>
+      </section>
     </article>
   </div>
 </template>
