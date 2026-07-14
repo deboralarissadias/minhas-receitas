@@ -41,4 +41,4 @@ export interface Comment {
   dataCriacao: Date
 }
 
-export type RouteName = 'home' | 'recipe-detail' | 'admin-login' | 'admin-dashboard' | 'admin-new-recipe' | 'admin-edit-recipe' | 'not-found'
+export type RouteName = 'home' | 'recipe-detail' | 'admin-login' | 'admin-dashboard' | 'admin-new-recipe' | 'admin-edit-recipe' | 'privacy-policy' | 'not-found'

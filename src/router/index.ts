@@ -37,6 +37,11 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/politica-de-privacidade',
+    name: 'privacy-policy',
+    component: () => import('@/pages/PrivacyPolicy.vue'),
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/pages/NotFound.vue'),
